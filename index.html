@@ -342,8 +342,8 @@
             <input class="text-input" id="player-name" maxlength="24" autocomplete="nickname" value="Joueur">
           </div>
 
-          <div id="group-note" class="hint-note" style="margin-top:16px" hidden>
-            Alle im Chat spielen dieselbe Tagesrunde. Teile deine Wertung mit der Gruppe, wenn du fertig bist.
+          <div id="group-note" class="hint-note" style="margin-top:16px">
+            Alle im Chat spielen dieselbe Tagesrunde. Dein Ergebnis wird automatisch im Chat geteilt.
           </div>
 
           <div class="setup-actions">
@@ -557,25 +557,28 @@
         $("#setup-subtitle").textContent = name === "gender"
           ? "10 Nomen, ein schneller Artikel-Check."
           : "Errate ein Wort in sechs Versuchen.";
-        $("#player-name-wrap").hidden = playType !== "group";
-        $("#group-note").hidden = playType !== "group";
+        updateSetup();
         showScreen("setup-screen");
       }
 
       function updateSetup() {
         $("#level-description").textContent = levelDescriptions[selectedLevel];
         $("#player-name-wrap").hidden = playType !== "group";
-        $("#group-note").hidden = playType !== "group";
+        $("#group-note").textContent = playType === "group"
+          ? "Alle im Chat spielen dieselbe Tagesrunde. Dein Ergebnis wird automatisch im Chat geteilt."
+          : "Du spielst deine eigene Runde. Dein Ergebnis wird automatisch im Chat geteilt.";
       }
 
       function getPlayerName() {
+        if (playType === "solo" && window.webxdc && typeof window.webxdc.selfName === "string") {
+          return window.webxdc.selfName.slice(0, 24) || "Joueur";
+        }
         const name = $("#player-name").value.trim();
         return (name || "Joueur").slice(0, 24);
       }
 
       function startGame() {
         if (hintTimer) window.clearInterval(hintTimer);
-        const isShared = playType === "group";
         const selectedWords = seededShuffle(
           vocabulary[selectedLevel],
           `${dayKey()}-${selectedLevel}-gender`
@@ -583,7 +586,6 @@
         game = {
           kind: selectedGame,
           level: selectedLevel,
-          isShared,
           player: getPlayerName(),
           startedAt: Date.now(),
           mistakes: [],
@@ -769,6 +771,7 @@
           hintTimer = null;
         }
         const elapsed = Math.floor((Date.now() - game.startedAt) / 1000);
+        game.elapsedSeconds = elapsed;
         $("#progress-value").style.width = "100%";
         $("#result-score").textContent = String(game.score);
         $("#result-emoji").textContent = game.kind === "gender"
@@ -778,18 +781,18 @@
           ? (game.won ? "Bravo, tu l'as trouvé !" : "Une prochaine fois !")
           : (game.score >= 70 ? "Très bien joué !" : "Continue à t'entraîner !");
         $("#result-detail").textContent = game.kind === "gender"
-          ? `${game.correct} bonnes réponses sur ${game.questions.length} · ${game.mistakes.length} erreur${game.mistakes.length === 1 ? "" : "s"}`
+          ? `${game.correct} bonnes réponses sur ${game.questions.length} · ${game.mistakes.length} erreur${game.mistakes.length === 1 ? "" : "s"} · ${formatDuration(elapsed)}`
           : (game.won
-            ? `Trouvé en ${game.guesses.length} essai${game.guesses.length === 1 ? "" : "s"} · ${elapsed} s`
-            : `Le mot était « ${game.answer.word} » · ${elapsed} s`);
+            ? `Trouvé en ${game.guesses.length} essai${game.guesses.length === 1 ? "" : "s"} · ${formatDuration(elapsed)}`
+            : `Le mot était « ${game.answer.word} » · ${formatDuration(elapsed)}`);
         renderMistakes();
-        const shouldShare = game.isShared;
-        $("#share-notice").textContent = shouldShare
-          ? "Résultat envoyé à la conversation via le jeu."
-          : "Partie individuelle : ton résultat reste privé.";
-        $("#scoreboard").hidden = !shouldShare;
+        const canShare = window.webxdc && typeof window.webxdc.sendUpdate === "function";
+        $("#share-notice").textContent = canShare
+          ? "Punkte, Fehler und Spielzeit werden automatisch im Chat geteilt."
+          : "Browser-Vorschau: Das Ergebnis wird in Delta Chat automatisch geteilt.";
+        $("#scoreboard").hidden = playType !== "group";
         showScreen("result-screen");
-        if (shouldShare) sendResult();
+        sendResult();
         renderScoreboard();
       }
 
@@ -828,6 +831,7 @@
           level: game.level,
           player: game.player,
           score: game.score,
+          durationSeconds: game.elapsedSeconds,
           mistakes: game.mistakes.map((mistake) => mistake.word),
           detail: game.kind === "gender"
             ? `${game.correct}/${game.questions.length}`
@@ -838,15 +842,25 @@
 
       function sendResult() {
         const result = makeResultPayload();
-        const mistakes = result.mistakes.length ? ` · Fehler: ${result.mistakes.join(", ")}` : " · keine Fehler";
-        const description = `${game.player}: ${gameTitles[game.kind]} ${game.level} — ${game.score} Punkte${mistakes}`;
+        const mistakeSummary = result.mistakes.length
+          ? `${result.mistakes.length} Fehler (${result.mistakes.join(", ")})`
+          : "0 Fehler";
+        const description = `${game.player}: ${gameTitles[game.kind]} ${game.level} — ${game.score} Punkte · ${mistakeSummary} · ${formatDuration(result.durationSeconds)}`;
         if (window.webxdc && typeof window.webxdc.sendUpdate === "function") {
           window.webxdc.sendUpdate({ payload: result }, description);
           sharedResults = sharedResults.filter((item) => !(item.player === result.player && item.kind === result.kind && item.level === result.level && item.day === result.day));
           sharedResults.push(result);
         } else {
           sharedResults.push(result);
-          $("#share-notice").textContent = "Vorschau im Browser: Gruppen-Updates sind erst in Delta Chat verfügbar.";
+          $("#share-notice").textContent = "Browser-Vorschau: Automatisches Teilen funktioniert direkt in Delta Chat.";
+        }
+
+        function formatDuration(seconds) {
+          const minutes = Math.floor(seconds / 60);
+          const remainingSeconds = seconds % 60;
+          return minutes
+            ? `${minutes} Min. ${String(remainingSeconds).padStart(2, "0")} Sek.`
+            : `${remainingSeconds} Sek.`;
         }
         renderScoreboard();
       }
@@ -871,7 +885,9 @@
           const name = document.createElement("span");
           name.textContent = `${index + 1}. ${result.player}`;
           const detail = document.createElement("small");
-          detail.textContent = result.detail;
+          detail.textContent = Number.isFinite(result.durationSeconds)
+            ? `${result.detail} · ${formatDuration(result.durationSeconds)}`
+            : result.detail;
           const score = document.createElement("strong");
           score.textContent = `${result.score} pts`;
           row.append(name, detail, score);

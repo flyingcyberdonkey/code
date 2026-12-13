@@ -6,7 +6,7 @@ Ein kleines Französisch-Lernspiel als Webxdc-Mini-App für Delta Chat.
 
 - **Le ou la ?**: Wähle den richtigen Artikel für zehn französische Nomen.
 - **Mot mystère**: Errate ein französisches Wort mit fünf Buchstaben in höchstens sechs Versuchen. Zwei Hinweise auf Französisch werden nach 20 und 45 Sekunden freigeschaltet.
-- **Einzeln oder Gruppe**: Einzelrunden bleiben privat. Im Gruppenmodus spielen alle dieselbe Tagesrunde und können ihre Ergebnisse vergleichen.
+- **Einzeln oder Gruppe**: Im Einzelmodus spielst du deine eigene Runde. Im Gruppenmodus spielen alle dieselbe Tagesrunde und können ihre Ergebnisse vergleichen. Punkte, Fehler und Spielzeit werden am Ende automatisch im Chat geteilt.
 
 Die Wortauswahl ist nach A1, A2, B1 und B2 sortiert. Gruppenergebnisse werden über Webxdc-Updates geteilt und als kurze Zusammenfassung im Chat angezeigt.
 
