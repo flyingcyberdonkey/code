@@ -6,7 +6,7 @@
       --card: #fff;
       --blue: #274cce;
       --blue-dark: #193aa9;
-      --red: #e85c54;
+      --red: #d71920;
       --green: #238263;
       --line: #e7e8eb;
       --shadow: 0 16px 40px rgb(23 36 59 / 8%);
@@ -75,7 +75,16 @@
       letter-spacing: -.06em;
     }
 
-    h1 span { color: var(--blue); }
+    .title-blue { color: var(--blue); }
+    .title-white {
+      padding: 0 .12em .04em;
+      border-radius: .14em;
+      background: var(--blue);
+      color: #fff;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .title-red { color: var(--red); }
     .intro { max-width: 520px; color: var(--muted); font-size: 17px; }
     .section-heading { margin: 34px 0 14px; }
     .section-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
