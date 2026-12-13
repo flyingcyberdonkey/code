@@ -843,12 +843,9 @@
 
       function sendResult() {
         const result = makeResultPayload();
-        const mistakeSummary = result.mistakes.length
-          ? `${result.mistakes.length} Fehler (${result.mistakes.join(", ")})`
-          : "0 Fehler";
-        const description = `${game.player}: ${gameTitles[game.kind]} ${game.level} — ${game.score} Punkte · ${mistakeSummary} · ${formatDuration(result.durationSeconds)}`;
+        const info = `${game.player}: ${game.score} P · ${result.mistakes.length} Fehler · ${formatChatDuration(result.durationSeconds)}`;
         if (window.webxdc && typeof window.webxdc.sendUpdate === "function") {
-          window.webxdc.sendUpdate({ payload: result }, description);
+          window.webxdc.sendUpdate({ payload: result, info }, "");
           sharedResults = sharedResults.filter((item) => !(item.player === result.player && item.kind === result.kind && item.level === result.level && item.day === result.day));
           sharedResults.push(result);
         } else {
@@ -856,6 +853,12 @@
           $("#share-notice").textContent = "Browser-Vorschau: Automatisches Teilen funktioniert direkt in Delta Chat.";
         }
         renderScoreboard();
+      }
+
+      function formatChatDuration(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
       }
 
       function renderScoreboard() {
