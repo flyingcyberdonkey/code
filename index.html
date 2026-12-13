@@ -337,11 +337,6 @@
             <button class="choice" type="button" data-play-type="group" aria-pressed="false">👥 Gruppe</button>
           </div>
 
-          <div id="player-name-wrap" hidden>
-            <label class="form-label" for="player-name">Dein Name in der Gruppenwertung</label>
-            <input class="text-input" id="player-name" maxlength="24" autocomplete="nickname" value="Joueur">
-          </div>
-
           <div id="group-note" class="hint-note" style="margin-top:16px">
             Alle im Chat spielen dieselbe Tagesrunde. Dein Ergebnis wird automatisch im Chat geteilt.
           </div>
@@ -563,17 +558,15 @@
 
       function updateSetup() {
         $("#level-description").textContent = levelDescriptions[selectedLevel];
-        $("#player-name-wrap").hidden = playType !== "group";
         $("#group-note").textContent = playType === "group"
           ? "Alle im Chat spielen dieselbe Tagesrunde. Dein Ergebnis wird automatisch im Chat geteilt."
           : "Du spielst deine eigene Runde. Dein Ergebnis wird automatisch im Chat geteilt.";
       }
 
       function getPlayerName() {
-        if (playType === "solo" && window.webxdc && typeof window.webxdc.selfName === "string") {
-          return window.webxdc.selfName.slice(0, 24) || "Joueur";
-        }
-        const name = $("#player-name").value.trim();
+        const name = window.webxdc && typeof window.webxdc.selfName === "string"
+          ? window.webxdc.selfName.trim()
+          : "";
         return (name || "Joueur").slice(0, 24);
       }
 
@@ -796,6 +789,14 @@
         renderScoreboard();
       }
 
+      function formatDuration(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return minutes
+          ? `${minutes} Min. ${String(remainingSeconds).padStart(2, "0")} Sek.`
+          : `${remainingSeconds} Sek.`;
+      }
+
       function renderMistakes() {
         const list = $("#mistakes-list");
         list.replaceChildren();
@@ -853,14 +854,6 @@
         } else {
           sharedResults.push(result);
           $("#share-notice").textContent = "Browser-Vorschau: Automatisches Teilen funktioniert direkt in Delta Chat.";
-        }
-
-        function formatDuration(seconds) {
-          const minutes = Math.floor(seconds / 60);
-          const remainingSeconds = seconds % 60;
-          return minutes
-            ? `${minutes} Min. ${String(remainingSeconds).padStart(2, "0")} Sek.`
-            : `${remainingSeconds} Sek.`;
         }
         renderScoreboard();
       }
