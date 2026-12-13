@@ -14,6 +14,6 @@ Die Wortauswahl ist nach A1, A2, B1 und B2 sortiert. Die Tagesrunde ist pro Nive
 
 ## In Delta Chat nutzen
 
-Webxdc-Apps laufen direkt im Chat und benötigen keinen Server. Packe `index.html`, `styles.css`, `app.js` und `manifest.toml` als Dateien der obersten Ebene in ein ZIP-Archiv und nenne es zum Beispiel `francais-en-jeu.xdc`. Teile die `.xdc`-Datei im gewünschten Chat und starte sie.
+Webxdc-Apps laufen direkt im Chat und benötigen keinen Server. Packe `index.html`, `styles.css`, `app.js`, `manifest.toml` und `icon.png` als Dateien der obersten Ebene in ein ZIP-Archiv und nenne es zum Beispiel `francais-en-jeu.xdc`. Teile die `.xdc`-Datei im gewünschten Chat und starte sie.
 
 Die App lädt keine externen Ressourcen. Wird sie außerhalb von Delta Chat im Browser geöffnet, funktionieren die Spiele lokal; Gruppen-Updates stehen dort nicht zur Verfügung.
